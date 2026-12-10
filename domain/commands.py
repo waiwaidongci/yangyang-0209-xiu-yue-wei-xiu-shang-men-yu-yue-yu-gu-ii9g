@@ -1,5 +1,5 @@
 """Expose the business operations through the CLI and authenticated JSON transport."""
-from domain import schedule, touches, labels, models, offers
+from domain import schedule, touches, labels, models, offers, staffing
 
 ALL = ("viewer", "operator", "admin")
 TEAM = ("operator", "admin")
@@ -34,6 +34,42 @@ OPERATIONS = {
     'deployed-forecast': (models.deployed, ALL),
     'forecast-delta': (models.compare, TEAM),
     'slot-traffic-register': (offers.register, TEAM),
+    # SMS attribution sample sealing for on-site shift staffing and reconciliation.
+    'seal-staffing': (staffing.seal, TEAM),
+    'freeze-staffing': (staffing.freeze, TEAM),
+    'staffing-seal': (staffing.seal, TEAM),
+    'staffing-freeze': (staffing.freeze, TEAM),
+    'seal-shift-staffing': (staffing.seal, TEAM),
+    'freeze-shift-staffing': (staffing.freeze, TEAM),
+    'seal-attribution-staffing': (staffing.seal, TEAM),
+    'reconcile-staffing': (staffing.seal, TEAM),
+    'staffing-reconcile': (staffing.seal, TEAM),
+    'prepare-shift-staff': (staffing.seal, TEAM),
+    'prepare-roster': (staffing.seal, TEAM),
+    'seal-shift': (staffing.seal, TEAM),
+    'seal-roll': (staffing.seal, TEAM),
+    'freeze-roll': (staffing.seal, TEAM),
+    'staffing-batch': (staffing.seal, TEAM),
+    'batch-seal-staffing': (staffing.seal, TEAM),
+    'seal-district-staffing': (staffing.seal, TEAM),
+    'shift-staffing-seal': (staffing.seal, TEAM),
+    'staffing-cut': (staffing.inspect, ALL),
+    'staffing-sample': (staffing.inspect, ALL),
+    'staffing-result': (staffing.inspect, ALL),
+    'staffing-detail': (staffing.inspect, ALL),
+    'seal-staffing-result': (staffing.inspect, ALL),
+    'staffing-sample-detail': (staffing.inspect, ALL),
+    'get-staffing-sample': (staffing.inspect, ALL),
+    'staffing-seal-record': (staffing.inspect, ALL),
+    'staffing-history': (staffing.list_orders, ALL),
+    'staffing-orders': (staffing.list_orders, ALL),
+    'record-staffing-order': (staffing.record_order, TEAM),
+    'register-staffing-order': (staffing.record_order, TEAM),
+    'record-cancellation-receipt': (staffing.record_receipt, TEAM),
+    'record-receipt': (staffing.record_receipt, TEAM),
+    'record-schedule-void': (staffing.record_schedule_void, TEAM),
+    'record-shift-void': (staffing.record_schedule_void, TEAM),
+    'mark-schedule-cleared': (staffing.record_schedule_void, TEAM),
 }
 
 NO_REPLAY = frozenset(OPERATIONS)

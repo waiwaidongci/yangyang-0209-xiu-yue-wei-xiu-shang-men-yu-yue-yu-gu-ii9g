@@ -45,10 +45,12 @@ domain/             领域业务、SQLite 表定义及演示数据
   schedule.py        维修档期和容量
   touches.py         曝光和异步预约事件
   labels.py          成熟样本封存与去重归因
+  staffing.py        短信样本封样、回执/班表逐单对账与各班备工决策
   models.py          在线估计与发布口径
   offers.py          投放建议与再次验位
 runtime/            JWT、JSON HTTP 与网关、WAL 存储、后台与审计
 docs/               HTTP 接口、运行与恢复手册、具体业务规则及班次操作
+  staffing.md       短信封样备工对账（59/61 秒窗口、分歧单、16/17 户、幂等回查、96 KiB）
 fixtures/           可直接阅读及由初始化加载的业务样例
 tests/              真实 SQLite 隔离测试，按领域模块组织
 Dockerfile          固定 Python 3.11.2 基础镜像

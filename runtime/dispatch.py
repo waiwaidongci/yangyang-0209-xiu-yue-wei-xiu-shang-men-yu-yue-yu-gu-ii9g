@@ -20,6 +20,22 @@ def canonical(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=convert, allow_nan=False)
 
 
+def canonical_checksum(value):
+    """sha256 of :func:`canonical`, produced from encoder chunks without
+    materializing the full chunk list / serialized string (bounded-memory path)."""
+    def convert(item):
+        if isinstance(item, sqlite3.Row):
+            return dict(item)
+        raise TypeError(f"Non-JSON result {type(item).__name__}")
+    encoder = json.JSONEncoder(
+        ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        default=convert, allow_nan=False)
+    digest = sha256()
+    for chunk in encoder.iterencode(value):
+        digest.update(chunk.encode("utf-8"))
+    return digest.hexdigest()
+
+
 def invoke(command, body, role, path=None, request_key=None):
     if not isinstance(body, dict):
         raise BusinessError("Command body must be an object", 400)
@@ -32,7 +48,7 @@ def invoke(command, body, role, path=None, request_key=None):
     handler, roles = record
     if role not in roles:
         raise BusinessError("Role cannot perform this command", 403, code="forbidden")
-    checksum = sha256(canonical(body).encode()).hexdigest()
+    checksum = canonical_checksum(body)
     if request_key is not None and (not request_key.isascii() or not 1 <= len(request_key) <= 96):
         raise BusinessError("Invalid idempotency key", 400)
     # Authorization-sensitive reads must see the currently committed policy.
